@@ -162,6 +162,19 @@ body {
     color: #ef4444;
 }
 
+.edit-btn {
+    color: #999;
+    background: none;
+    border: none;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: color 0.3s;
+}
+
+.edit-btn:hover {
+    color: #4f46e5;
+}
+
 .note-text {
     color: #666;
     margin-bottom: 40px;

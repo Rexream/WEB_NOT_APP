@@ -13,6 +13,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
         let notes = JSON.parse(localStorage.getItem("notes")) || [];
         let noteToDeleteId = null;
+        let editMode = false;
+        let noteToEditId = null;
 
         renderNotes();
         updateEmptyState();
@@ -38,6 +40,9 @@ document.addEventListener("DOMContentLoaded", function () {
                     <div class="note-header">
                         <h3 class="note-title">${note.title}</h3>
                         <div class="note-actions">
+                            <button class="edit-btn" data-id="${index}">
+                                <i class="fas fa-edit"></i>
+                            </button>
                             <button class="delete-btn" data-id="${index}">
                                 <i class="fas fa-trash"></i>
                             </button>
@@ -61,6 +66,13 @@ document.addEventListener("DOMContentLoaded", function () {
                 btn.addEventListener("click", function () {
                     noteToDeleteId = parseInt(this.getAttribute("data-id"));
                     openConfirmModal();
+                });
+            });
+
+            document.querySelectorAll(".edit-btn").forEach((btn) => {
+                btn.addEventListener("click", function () {
+                    const id = parseInt(this.getAttribute("data-id"));
+                    prepareEditNote(id);
                 });
             });
         }
@@ -105,6 +117,21 @@ document.addEventListener("DOMContentLoaded", function () {
                 minute: "2-digit",
             });
         }
+        
+        function prepareEditNote(id) {
+            const note = notes[id];
+            editMode = true;
+            noteToEditId = id;
+
+            document.querySelector(".modal-title").textContent = "Notu Düzenle";
+            document.querySelector(".submit-btn").textContent = "Güncelle";
+
+            document.getElementById("noteTitle").value = note.title;
+            document.getElementById("noteContent").value = note.content;
+            document.querySelector(`input[name="noteTag"][value="${note.tag}"]`).checked = true;
+
+            openAddNoteModal();
+        }
 
         function openAddNoteModal() {
             addNoteModal.classList.add("active");
@@ -115,6 +142,11 @@ document.addEventListener("DOMContentLoaded", function () {
             addNoteModal.classList.remove("active");
             document.body.style.overflow = "auto";
             noteForm.reset();
+
+            editMode = false;
+            noteToEditId = null;
+            document.querySelector(".modal-title").textContent = "Yeni Not";
+            document.querySelector(".submit-btn").textContent = "Not Ekle";
         }
 
         function openConfirmModal() {
@@ -137,14 +169,24 @@ document.addEventListener("DOMContentLoaded", function () {
                 'input[name="noteTag"]:checked'
             ).value;
 
-            const newNote = {
-                title,
-                content,
-                tag,
-                date: new Date().toISOString(),
-            };
+            if (editMode && noteToEditId !== null) {
+                notes[noteToEditId] = {
+                    ...notes[noteToEditId],
+                    title,
+                    content,
+                    tag,
+                    date: new Date().toISOString()
+                };
+            } else {
+                const newNote = {
+                    title,
+                    content,
+                    tag,
+                    date: new Date().toISOString(),
+                };
+                notes.unshift(newNote);
+            }
 
-            notes.unshift(newNote);
             saveNotes();
             renderNotes();
             closeAddNoteModal();
